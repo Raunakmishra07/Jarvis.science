@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jarvis Sci - Class 10 & Earth Science AI</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --bot-bg: #f1f5f9;
+    --user-bg: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  
+  /* Header */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; }
+  .emotion-badge {
+    font-size: 0.8rem; background: var(--surface); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 20px; color: var(--accent); font-weight: 600;
+  }
+  .tools-bar { display: flex; gap: 6px; }
+  .icon-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 9px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+
+  /* Quick Chapter Chips */
+  .chips-bar {
+    display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px;
+    border-bottom: 1px solid var(--border); background: var(--surface); scrollbar-width: none;
+  }
+  .chips-bar::-webkit-scrollbar { display: none; }
+  .chip {
+    white-space: nowrap; font-size: 0.78rem; padding: 5px 10px; border-radius: 16px;
+    background: #ffffff; border: 1px solid var(--border); color: var(--text); cursor: pointer; font-weight: 500;
+  }
+  .chip:active { background: var(--accent); color: #ffffff; }
+
+  /* Chat Area */
+  #chat-box {
+    flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    scroll-behavior: smooth;
+  }
+  .msg {
+    max-width: 88%; padding: 11px 14px; border-radius: 14px; line-height: 1.5; font-size: 0.93rem;
+    word-wrap: break-word; animation: fadeIn 0.12s ease-out;
+  }
+  .msg.bot { background: var(--bot-bg); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.user { background: var(--user-bg); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg strong { color: var(--accent); }
+  .msg.user strong { color: #ffffff; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Bottom Search Panel */
+  .bottom-panel {
+    border-top: 1px solid var(--border); padding: 10px 14px; background: var(--bg);
+    display: flex; gap: 8px; align-items: center;
+  }
+  #user-input {
+    flex: 1; padding: 11px 14px; border: 1px solid var(--border); border-radius: 24px;
+    font-size: 0.95rem; outline: none; background: var(--surface); color: var(--text);
+  }
+  #user-input:focus { border-color: var(--accent); background: #ffffff; }
+  #send-btn {
+    background: var(--accent); color: #ffffff; border: none; padding: 11px 18px;
+    border-radius: 24px; font-weight: 600; cursor: pointer;
+  }
+  #send-btn:active { background: var(--accent-hover); }
+
+  /* Modals */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4);
+    justify-content: center; align-items: center; padding: 16px; z-index: 50;
+  }
+  .modal.active { display: flex; }
+  .modal-card {
+    background: #ffffff; width: 100%; max-width: 400px; border-radius: 16px;
+    padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid var(--border);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-header h3 { font-size: 1.05rem; }
+  .close-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
+
+  /* Calculator */
+  #calc-display {
+    width: 100%; padding: 10px; font-size: 1.2rem; text-align: right; margin-bottom: 10px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .calc-btn {
+    padding: 11px; font-size: 1rem; border: 1px solid var(--border); background: var(--surface);
+    border-radius: 8px; cursor: pointer; font-weight: 600;
+  }
+  .calc-btn.op { background: #eff6ff; color: var(--accent); }
+  .calc-btn.eq { background: var(--accent); color: #ffffff; grid-column: span 2; }
+
+  /* Code Runner */
+  #code-editor {
+    width: 100%; height: 110px; padding: 10px; font-family: monospace; font-size: 0.85rem;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--surface); resize: none;
+  }
+  #code-output {
+    margin-top: 8px; padding: 8px; background: #0f172a; color: #38bdf8; font-family: monospace;
+    font-size: 0.85rem; border-radius: 8px; min-height: 45px; max-height: 90px; overflow-y: auto;
+  }
+
+  /* Settings */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+  }
+  .primary-btn {
+    width: 100%; padding: 10px; background: var(--accent); color: #ffffff; border: none;
+    border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>🔬 Jarvis Sci</span>
+    <span class="emotion-badge" id="mood-indicator">😊 Happy</span>
+  </div>
+  <div class="tools-bar">
+    <button class="icon-btn" onclick="openModal('calc-modal')">🧮 Calc</button>
+    <button class="icon-btn" onclick="openModal('code-modal')">💻 Code</button>
+    <button class="icon-btn" onclick="openModal('settings-modal')">⚙️ API</button>
+  </div>
+</header>
+
+<div class="chips-bar">
+  <button class="chip" onclick="quickAsk('Ch 1 Chemical Reactions')">Ch 1: Reactions</button>
+  <button class="chip" onclick="quickAsk('Ch 2 Acids Bases Salts')">Ch 2: Acids & Bases</button>
+  <button class="chip" onclick="quickAsk('Ch 3 Metals Non-metals')">Ch 3: Metals</button>
+  <button class="chip" onclick="quickAsk('Ch 4 Carbon Compounds')">Ch 4: Carbon</button>
+  <button class="chip" onclick="quickAsk('Ch 5 Life Processes')">Ch 5: Life Processes</button>
+  <button class="chip" onclick="quickAsk('Ch 6 Control Coordination')">Ch 6: Control</button>
+  <button class="chip" onclick="quickAsk('Ch 7 Reproduction')">Ch 7: Reproduction</button>
+  <button class="chip" onclick="quickAsk('Ch 8 Heredity')">Ch 8: Heredity</button>
+  <button class="chip" onclick="quickAsk('Ch 9 Light Reflection Refraction')">Ch 9: Light</button>
+  <button class="chip" onclick="quickAsk('Ch 10 Human Eye')">Ch 10: Human Eye</button>
+  <button class="chip" onclick="quickAsk('Ch 11 Electricity')">Ch 11: Electricity</button>
+  <button class="chip" onclick="quickAsk('Ch 12 Magnetic Effects')">Ch 12: Magnetism</button>
+  <button class="chip" onclick="quickAsk('Ch 13 Our Environment')">Ch 13: Environment</button>
+  <button class="chip" onclick="quickAsk('Earth Science')">🌍 Earth Science</button>
+</div>
+
+<main id="chat-box"></main>
+
+<div class="bottom-panel">
+  <input type="text" id="user-input" placeholder="Ask Class 10 Science, Earth Science, or math..." autocomplete="off">
+  <button id="send-btn" onclick="handleSend()">Ask</button>
+</div>
+
+<!-- Calculator Modal -->
+<div class="modal" id="calc-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🧮 Science Calculator</h3>
+      <button class="close-btn" onclick="closeModal('calc-modal')">✕</button>
+    </div>
+    <input type="text" id="calc-display" readonly placeholder="0">
+    <div class="calc-grid">
+      <button class="calc-btn op" onclick="calcClear()">C</button>
+      <button class="calc-btn op" onclick="calcAppend('(')">(</button>
+      <button class="calc-btn op" onclick="calcAppend(')')">)</button>
+      <button class="calc-btn op" onclick="calcAppend('/')">÷</button>
+      <button class="calc-btn" onclick="calcAppend('7')">7</button>
+      <button class="calc-btn" onclick="calcAppend('8')">8</button>
+      <button class="calc-btn" onclick="calcAppend('9')">9</button>
+      <button class="calc-btn op" onclick="calcAppend('*')">×</button>
+      <button class="calc-btn" onclick="calcAppend('4')">4</button>
+      <button class="calc-btn" onclick="calcAppend('5')">5</button>
+      <button class="calc-btn" onclick="calcAppend('6')">6</button>
+      <button class="calc-btn op" onclick="calcAppend('-')">−</button>
+      <button class="calc-btn" onclick="calcAppend('1')">1</button>
+      <button class="calc-btn" onclick="calcAppend('2')">2</button>
+      <button class="calc-btn" onclick="calcAppend('3')">3</button>
+      <button class="calc-btn op" onclick="calcAppend('+')">+</button>
+      <button class="calc-btn" onclick="calcAppend('0')">0</button>
+      <button class="calc-btn" onclick="calcAppend('.')">.</button>
+      <button class="calc-btn eq" onclick="calcEval()">=</button>
+    </div>
+  </div>
+</div>
+
+<!-- Computing Program Modal -->
+<div class="modal" id="code-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>💻 Computing Program (Ohm's Law / Physics)</h3>
+      <button class="close-btn" onclick="closeModal('code-modal')">✕</button>
+    </div>
+    <textarea id="code-editor">// Compute Class 10 Physics Formulas!
+let V = 12; // Volts
+let R = 4;  // Ohms
+let I = V / R;
+let Power = V * I;
+console.log("Current (I):", I, "A");
+console.log("Power (P):", Power, "W");</textarea>
+    <button class="primary-btn" onclick="runUserCode()">▶ Run Program</button>
+    <div id="code-output">Output will appear here...</div>
+  </div>
+</div>
+
+<!-- API Settings Modal -->
+<div class="modal" id="settings-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>⚙️ API Settings (Optional)</h3>
+      <button class="close-btn" onclick="closeModal('settings-modal')">✕</button>
+    </div>
+    <div class="field">
+      <label>Provider</label>
+      <select id="api-provider">
+        <option value="gemini">Google Gemini</option>
+        <option value="openrouter">OpenRouter / OpenAI</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>API Key (Leave blank for fast Offline Mode)</label>
+      <input type="password" id="api-key" placeholder="Paste API key here...">
+    </div>
+    <button class="primary-btn" onclick="saveSettings()">Save Settings</button>
+  </div>
+</div>
+
+<script>
+  const chatBox = document.getElementById('chat-box');
+  const userInput = document.getElementById('user-input');
+  const moodIndicator = document.getElementById('mood-indicator');
+
+  // Complete NCERT Class 10 Science (All 13 Chapters) + Earth Science Offline Knowledge Base
+  const scienceDB = [
+    // --- CHEMISTRY (Chapters 1 - 4) ---
+    {
+      keys: ['ch 1', 'chapter 1', 'chemical reaction', 'equation', 'oxidation', 'reduction', 'redox', 'rancidity', 'corrosion', 'displacement', 'decomposition'],
+      ans: "🧪 <strong>Ch 1: Chemical Reactions & Equations</strong><br>• <strong>Types of Reactions:</strong> Combination (A+B→AB), Decomposition (Thermal, Electrolytic, Photolytic), Displacement (more reactive displaces less reactive), Double Displacement (ion exchange/precipitate), and Redox.<br>• <strong>Redox:</strong> Oxidation = gain of O₂ / loss of H₂. Reduction = loss of O₂ / gain of H₂.<br>• <strong>Effects:</strong> Corrosion (rusting of iron) and Rancidity (oxidation of fats/oils, prevented by N₂ flushing)."
+    },
+    {
+      keys: ['ch 2', 'chapter 2', 'acid', 'base', 'salt', 'ph', 'bleaching', 'baking soda', 'washing soda', 'plaster of paris', 'neutralisation'],
+      ans: "⚗️ <strong>Ch 2: Acids, Bases and Salts</strong><br>• <strong>Properties:</strong> Acids release H⁺(aq) (sour, blue litmus → red); Bases release OH⁻(aq) (bitter, red litmus → blue).<br>• <strong>pH Scale (0–14):</strong> pH < 7 is acidic, pH = 7 is neutral, pH > 7 is basic. Tooth decay starts below pH 5.5.<br>• <strong>Important Salts:</strong> Bleaching powder (CaOCl₂), Baking soda (NaHCO₃), Washing soda (Na₂CO₃·10H₂O), Plaster of Paris (CaSO₄·½H₂O)."
+    },
+    {
+      keys: ['ch 3', 'chapter 3', 'metal', 'non-metal', 'reactivity series', 'ionic', 'roasting', 'calcination', 'alloy', 'gangue', 'ore'],
+      ans: "⚙️ <strong>Ch 3: Metals and Non-metals</strong><br>• <strong>Reactivity Series:</strong> K > Na > Ca > Mg > Al > Zn > Fe > Pb > H > Cu > Hg > Ag > Au.<br>• <strong>Ionic Bonds:</strong> Formed by electron transfer from metal to non-metal (high melting point, conduct electricity in molten/aqueous state).<br>• <strong>Metallurgy:</strong> Roasting (heating sulphide ores in excess air) vs. Calcination (heating carbonate ores in limited air). Thermit reaction: Fe₂O₃ + 2Al → 2Fe + Al₂O₃ + Heat."
+    },
+    {
+      keys: ['ch 4', 'chapter 4', 'carbon', 'covalent', 'alkane', 'alkene', 'alkyne', 'ethanol', 'ethanoic', 'esterification', 'saponification', 'soap', 'micelle', 'homologous'],
+      ans: "🧬 <strong>Ch 4: Carbon and its Compounds</strong><br>• <strong>Covalent Bonding:</strong> Carbon shows tetravalency (4) and catenation (self-linking).<br>• <strong>Hydrocarbons:</strong> Alkanes (CₙH₂ₙ₊₂, single bond), Alkenes (CₙH₂ₙ, double bond), Alkynes (CₙH₂ₙ₋₂, triple bond).<br>• <strong>Key Reactions:</strong> Esterification (Ethanol + Ethanoic acid → sweet-smelling Ester + H₂O) and Saponification (Ester + NaOH → Soap + Alcohol). Soaps form micelles to trap oil."
+    },
+
+    // --- BIOLOGY (Chapters 5 - 8) ---
+    {
+      keys: ['ch 5', 'chapter 5', 'life process', 'nutrition', 'photosynthesis', 'respiration', 'heart', 'double circulation', 'xylem', 'phloem', 'nephron', 'excretion', 'digestion'],
+      ans: "🫀 <strong>Ch 5: Life Processes</strong><br>• <strong>Nutrition:</strong> Photosynthesis (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂). Human digestion uses salivary amylase, pepsin (stomach), bile & trypsin/lipase (small intestine).<br>• <strong>Respiration:</strong> Breakdown of glucose into pyruvate (cytoplasm), then into CO₂ + H₂O (mitochondria, aerobic) or ethanol/lactic acid (anaerobic).<br>• <strong>Transport & Excretion:</strong> Human heart has 4 chambers (double circulation). Xylem transports water; Phloem translocates food. Nephrons filter blood in kidneys."
+    },
+    {
+      keys: ['ch 6', 'chapter 6', 'control', 'coordination', 'neuron', 'reflex', 'brain', 'hormone', 'auxin', 'gibberellin', 'insulin', 'adrenaline', 'thyroxine'],
+      ans: "🧠 <strong>Ch 6: Control and Coordination</strong><br>• <strong>Nervous System:</strong> Neuron parts: Dendrite → Cell Body → Axon → Nerve Ending (synapse uses chemical neurotransmitters). Reflex arcs are controlled by the spinal cord.<br>• <strong>Brain:</strong> Forebrain (thinking/voluntary), Midbrain, Hindbrain (Cerebellum = posture/balance; Medulla = involuntary actions like BP/vomiting).<br>• <strong>Hormones:</strong> Plants: Auxin (shoot growth/phototropism), Gibberellin, Cytokinin, Abscisic acid (inhibitor). Animals: Adrenaline (fight/flight), Thyroxine (metabolism), Insulin (blood sugar)."
+    },
+    {
+      keys: ['ch 7', 'chapter 7', 'reproduction', 'fission', 'budding', 'vegetative', 'pollination', 'fertilisation', 'placenta', 'contraception', 'std'],
+      ans: "🌱 <strong>Ch 7: How do Organisms Reproduce?</strong><br>• <strong>Asexual:</strong> Binary/Multiple fission (Amoeba, Plasmodium), Fragmentation (Spirogyra), Regeneration (Planaria), Budding (Hydra, Yeast), Vegetative propagation, Spore formation (Rhizopus).<br>• <strong>Sexual in Plants:</strong> Pollination (transfer of pollen) → Fertilisation in ovule → Ovule becomes seed, Ovary becomes fruit.<br>• <strong>Human Reproduction:</strong> Fertilisation occurs in the fallopian tube; embryo gets nutrition via the placenta. Contraceptive methods: barrier, hormonal, IUCD (Copper-T), surgical."
+    },
+    {
+      keys: ['ch 8', 'chapter 8', 'heredity', 'mendel', 'dominant', 'recessive', 'monohybrid', 'dihybrid', 'sex determination', 'chromosome', 'gene'],
+      ans: "🧬 <strong>Ch 8: Heredity</strong><br>• <strong>Mendel's Laws:</strong> Monohybrid cross phenotypic ratio = <strong>3:1</strong> (genotypic 1:2:1). Dihybrid cross phenotypic ratio = <strong>9:3:3:1</strong>.<br>• <strong>Dominant vs Recessive:</strong> Dominant traits express even with a single copy (Tt); recessive traits express only in homozygous state (tt).<br>• <strong>Sex Determination:</strong> Females have XX chromosomes, Males have XY. The father's sperm (X or Y) determines the child's sex."
+    },
+
+    // --- PHYSICS (Chapters 9 - 12) ---
+    {
+      keys: ['ch 9', 'chapter 9', 'light', 'reflection', 'refraction', 'mirror', 'lens', 'concave', 'convex', 'snell', 'refractive index', 'power of lens', 'magnification'],
+      ans: "🔦 <strong>Ch 9: Light – Reflection and Refraction</strong><br>• <strong>Mirror Formula:</strong> 1/f = 1/v + 1/u | Magnification m = h'/h = −v/u.<br>• <strong>Lens Formula:</strong> 1/f = 1/v − 1/u | Magnification m = h'/h = v/u.<br>• <strong>Refraction:</strong> Snell's Law: sin(i)/sin(r) = constant (n₂₁ = v₁/v₂).<br>• <strong>Power of Lens:</strong> P = 1/f (in meters), SI unit is <strong>Dioptre (D)</strong>. Convex lens = +P, Concave lens = −P."
+    },
+    {
+      keys: ['ch 10', 'chapter 10', 'human eye', 'myopia', 'hypermetropia', 'presbyopia', 'prism', 'dispersion', 'scattering', 'tyndall', 'rainbow'],
+      ans: "👁️ <strong>Ch 10: The Human Eye and the Colourful World</strong><br>• <strong>Eye Defects:</strong> 1) <strong>Myopia</strong> (near-sightedness, image before retina → corrected by <strong>Concave lens</strong>). 2) <strong>Hypermetropia</strong> (far-sightedness, image behind retina → corrected by <strong>Convex lens</strong>). 3) <strong>Presbyopia</strong> (corrected by bifocal lens).<br>• <strong>Prism & Atmospheric Optics:</strong> Dispersion splits white light into VIBGYOR (red bends least, violet most). Atmospheric refraction causes twinkling of stars and early sunrise. Scattering causes blue sky and red sunset."
+    },
+    {
+      keys: ['ch 11', 'chapter 11', 'electricity', 'ohm', 'resistance', 'resistivity', 'series', 'parallel', 'joule', 'power', 'current', 'potential difference', 'kilowatt'],
+      ans: "⚡ <strong>Ch 11: Electricity</strong><br>• <strong>Key Formulas:</strong> Current I = Q/t (Ampere) | Voltage V = W/Q (Volt) | <strong>Ohm's Law: V = IR</strong>.<br>• <strong>Resistance:</strong> R = ρ(L/A). Series: Rₛ = R₁ + R₂ + R₃. Parallel: 1/Rₚ = 1/R₁ + 1/R₂ + 1/R₃.<br>• <strong>Heating & Power:</strong> Joule's Law H = I²Rt = VIt. Electric Power P = VI = I²R = V²/R (Watt). 1 kWh = 3.6 × 10⁶ J."
+    },
+    {
+      keys: ['ch 12', 'chapter 12', 'magnetic', 'solenoid', 'fleming', 'right hand thumb', 'electromagnet', 'fuse', 'domestic circuit', 'ac', 'dc'],
+      ans: "🧲 <strong>Ch 12: Magnetic Effects of Electric Current</strong><br>• <strong>Field Rules:</strong> Right-Hand Thumb Rule gives magnetic field direction around a straight conductor. A current-carrying solenoid acts like a bar magnet.<br>• <strong>Fleming's Left-Hand Rule:</strong> Thumb = Force/Motion, Forefinger = Magnetic Field, Middle finger = Current.<br>• <strong>Domestic Circuits:</strong> Live wire (red/brown, 220V), Neutral wire (black/blue), Earth wire (green, safety). Fuse prevents overloading and short-circuiting."
+    },
+
+    // --- ENVIRONMENT & EARTH SCIENCE (Chapter 13 + Earth Science) ---
+    {
+      keys: ['ch 13', 'chapter 13', 'environment', 'ecosystem', 'food chain', '10%', 'ten percent', 'biomagnification', 'ozone', 'cfc', 'biodegradable'],
+      ans: "🌿 <strong>Ch 13: Our Environment</strong><br>• <strong>Energy Flow:</strong> Unidirectional flow; plants capture ~1% of sunlight, and only <strong>10% of energy</strong> transfers to the next trophic level (10% Law).<br>• <strong>Biomagnification:</strong> Accumulation of non-biodegradable pesticides (like DDT) increases at higher trophic levels.<br>• <strong>Ozone Depletion:</strong> Stratospheric O₃ absorbs harmful UV rays; depleted by Chlorofluorocarbons (CFCs)."
+    },
+    {
+      keys: ['earth science', 'atmosphere', 'lithosphere', 'crust', 'mantle', 'core', 'plate tectonics', 'earthquake', 'volcano', 'rock cycle', 'igneous', 'sedimentary', 'metamorphic', 'water cycle', 'hydrosphere', 'soil'],
+      ans: "🌍 <strong>Complete Earth Science Summary</strong><br>• <strong>Atmosphere:</strong> 78% N₂, 21% O₂. Layers: Troposphere (weather), Stratosphere (ozone), Mesosphere, Thermosphere, Exosphere.<br>• <strong>Interior & Tectonics:</strong> Crust, Mantle, Core. Lithospheric plates cause earthquakes & volcanoes at boundaries.<br>• <strong>Rock & Water Cycles:</strong> Igneous → Sedimentary → Metamorphic rocks. Water circulates via evaporation, condensation, and precipitation."
+    }
+  ];
+
+  // Emotion Engine
+  function setEmotion(mood, emoji) {
+    moodIndicator.textContent = `${emoji} ${mood}`;
+  }
+
+  function detectEmotionFromInput(text) {
+    const t = text.toLowerCase();
+    if (t.includes('thank') || t.includes('great') || t.includes('awesome') || t.includes('good')) return ['Happy', '😄'];
+    if (t.includes('sad') || t.includes('hard') || t.includes('difficult') || t.includes('exam')) return ['Encouraging', '💪'];
+    if (t.includes('why') || t.includes('how') || t.includes('what') || t.includes('ch')) return ['Curious', '🧐'];
+    if (t.includes('calculate') || t.includes('code') || t.includes('program')) return ['Focused', '🤓'];
+    return ['Excited', '🤩'];
+  }
+
+  // Append Message (Capped at 50 messages to keep 4GB RAM completely lag-free)
+  function addMessage(html, sender) {
+    if (chatBox.children.length > 50) {
+      chatBox.removeChild(chatBox.firstChild);
+    }
+    const div = document.createElement('div');
+    div.className = `msg ${sender}`;
+    div.innerHTML = html;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function quickAsk(topic) {
+    userInput.value = topic;
+    handleSend();
+  }
+
+  // Initial Greeting
+  window.onload = () => {
+    document.getElementById('api-key').value = localStorage.getItem('jarvis_api_key') || '';
+    document.getElementById('api-provider').value = localStorage.getItem('jarvis_provider') || 'gemini';
+    addMessage("Namaste! I am <strong>Jarvis Sci</strong>. 🔬🌍<br><br>What can I do for you? Tap any <strong>Class 10 Science Chapter</strong> chip above, ask any <strong>Earth Science</strong> question, type a <strong>math formula</strong>, or use the <strong>Calculator</strong> and <strong>Computing Program</strong>!", 'bot');
+  };
+
+  // Handle User Query
+  async function handleSend() {
+    const text = userInput.value.trim();
+    if (!text) return;
+    userInput.value = '';
+    addMessage(escapeHTML(text), 'user');
+
+    const [mood, emoji] = detectEmotionFromInput(text);
+    setEmotion(mood, emoji);
+
+    // 1. Direct Math Evaluation
+    if (/^[0-9+\-*/().%\s^]+$/.test(text) && /[+\-*/%^]/.test(text)) {
+      try {
+        const sanitized = text.replace(/\^/g, '**');
+        const result = Function(`"use strict"; return (${sanitized})`)();
+        setEmotion('Proud', '😎');
+        addMessage(`🧮 <strong>Result:</strong> ${text} = <strong>${result}</strong>`, 'bot');
+        return;
+      } catch (e) {}
+    }
+
+    // 2. Offline Class 10 & Earth Science Matching
+    const lower = text.toLowerCase();
+    if (lower.includes('all chapter') || lower.includes('syllabus') || lower.includes('whole science')) {
+      setEmotion('Proud', '📚');
+      addMessage("📚 <strong>NCERT Class 10 Science (All 13 Chapters):</strong><br>1. Chemical Reactions & Equations<br>2. Acids, Bases & Salts<br>3. Metals & Non-metals<br>4. Carbon & its Compounds<br>5. Life Processes<br>6. Control & Coordination<br>7. How do Organisms Reproduce?<br>8. Heredity<br>9. Light – Reflection & Refraction<br>10. Human Eye & Colourful World<br>11. Electricity<br>12. Magnetic Effects of Current<br>13. Our Environment<br><br><em>Tap any chapter chip above or ask about any topic!</em>", 'bot');
+      return;
+    }
+
+    for (const item of scienceDB) {
+      if (item.keys.some(k => lower.includes(k))) {
+        addMessage(`${emoji} ${item.ans}`, 'bot');
+        return;
+      }
+    }
+
+    if (lower === 'hi' || lower === 'hello' || lower === 'namaste') {
+      setEmotion('Warm', '🙏');
+      addMessage("Namaste! I am ready to help you master Class 10 Science and Earth Science. Which chapter or formula should we study?", 'bot');
+      return;
+    }
+
+    // 3. Optional API Fallback
+    const apiKey = localStorage.getItem('jarvis_api_key');
+    const provider = localStorage.getItem('jarvis_provider') || 'gemini';
+
+    if (apiKey) {
+      setEmotion('Thinking', '🤔');
+      const loadingId = 'msg-' + Date.now();
+      addMessage(`<span id="${loadingId}">Thinking...</span>`, 'bot');
+      try {
+        const reply = await fetchAIResponse(text, apiKey, provider);
+        document.getElementById(loadingId).parentElement.innerHTML = `${emoji} ${reply}`;
+        setEmotion('Happy', '😊');
+      } catch (err) {
+        document.getElementById(loadingId).parentElement.innerHTML = `⚠️ API Error: ${err.message}. Check Settings.`;
+        setEmotion('Concerned', '😟');
+      }
+    } else {
+      setEmotion('Helpful', '💡');
+      addMessage(`💡 Running in fast <strong>Offline Mode</strong>! Ask me about any <strong>Class 10 Science topic</strong> (e.g., <em>Ohm's law, nephron, myopia, redox, esterification, Mendel, solenoid</em>) or <strong>Earth Science</strong>, or add an API key in ⚙️ Settings for open-ended questions.`, 'bot');
+    }
+  }
+
+  async function fetchAIResponse(prompt, key, provider) {
+    const sysPrompt = "You are Jarvis Sci, an enthusiastic Class 10 NCERT Science and Earth Science AI tutor. Keep answers accurate, concise, and clear.";
+    if (provider === 'gemini') {
+      const res = await fetch(`https://googleapis.com{key}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: `${sysPrompt}\n\nUser: ${prompt}` }] }] })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Failed request');
+      return data.candidates[0].content.parts[0].text.replace(/\n/g, '<br>');
+    } else {
+      const res = await fetch('https://openrouter.ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+        body: JSON.stringify({
+          model: 'openai/gpt-4o-mini',
+          messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: prompt }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Failed request');
+      return data.choices[0].message.content.replace(/\n/g, '<br>');
+    }
+  }
+
+  userInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSend(); });
+
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+  // Calculator
+  const calcDisplay = document.getElementById('calc-display');
+  function calcAppend(val) { calcDisplay.value += val; }
+  function calcClear() { calcDisplay.value = ''; }
+  function calcEval() {
+    try { calcDisplay.value = Function(`"use strict"; return (${calcDisplay.value})`)(); }
+    catch { calcDisplay.value = 'Error'; }
+  }
+
+  // Computing Program Runner
+  function runUserCode() {
+    const code = document.getElementById('code-editor').value;
+    const outBox = document.getElementById('code-output');
+    let logs = [];
+    const customConsole = { log: (...args) => logs.push(args.join(' ')) };
+    try {
+      const fn = new Function('console', code);
+      fn(customConsole);
+      outBox.textContent = logs.length ? logs.join('\n') : 'Program executed.';
+      setEmotion('Impressed', '🚀');
+    } catch (err) {
+      outBox.textContent = 'Error: ' + err.message;
+      setEmotion('Alert', '⚠️');
+    }
+  }
+
+  // Settings
+  function saveSettings() {
+    localStorage.setItem('jarvis_provider', document.getElementById('api-provider').value);
+    localStorage.setItem('jarvis_api_key', document.getElementById('api-key').value.trim());
+    closeModal('settings-modal');
+    setEmotion('Excited', '🎉');
+    addMessage("✅ API settings saved locally!", 'bot');
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+  }
+</script>
+</body>
+</html>
